@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>WeCode OJ — 一个人就能跑起来的在线评测系统</title>
+<meta name="description" content="WeCode Online Judge：单文件 Python 后端、零依赖原生前端、文件夹即题库的轻量在线评测系统。适合班级作业、社团训练与个人刷题。" />
+<link rel="icon" type="image/svg+xml" href="icon.svg" />
+<meta name="apple-mobile-web-app-title" content="WeCode OJ" />
+<style>
+:root{
+  --ink:#16181d;
+  --ink-2:#3d4351;
+  --muted:#6b7280;
+  --faint:#9aa1ae;
+  --line:#e5e7eb;
+  --line-2:#eef0f3;
+  --paper:#f7f8fa;
+  --white:#fff;
+  --accent:#4f46e5;
+  --accent-dark:#4338ca;
+  --accent-soft:#eef2ff;
+  --success:#0f9d76;
+  --success-soft:#e7f7f1;
+  --danger:#dc2626;
+  --danger-soft:#fdecec;
+  --code-bg:#1e1e2e;
+  --code-line:#313244;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Consolas,"Liberation Mono",monospace;
+  --sans:system-ui,-apple-system,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  --maxw:1140px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  font-family:var(--sans);
+  background:var(--paper);
+  color:var(--ink);
+  line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+::selection{background:#dfe3ff;color:var(--accent-dark)}
+a{color:inherit;text-decoration:none}
+img,svg{display:block;max-width:100%}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 32px}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11.5px;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--faint);
+}
+.rule{height:1px;background:var(--line);border:0}
+
+/* ---------- nav ---------- */
+.nav{
+  position:sticky;top:0;z-index:50;
+  background:rgba(247,248,250,.86);
+  backdrop-filter:blur(14px) saturate(1.3);
+  border-bottom:1px solid var(--line);
+}
+.nav-inner{
+  max-width:var(--maxw);margin:0 auto;padding:0 32px;
+  height:64px;display:flex;align-items:center;gap:14px;
+}
+.brand{display:flex;align-items:center;gap:10px;font-weight:650;letter-spacing:-.01em}
+.brand-logo{height:40px;width:auto;display:block}
+/* 若换成方形图标，可改用这组样式 */
+.brand-mark{
+  width:30px;height:30px;border-radius:9px;background:var(--accent);
+  display:grid;place-items:center;flex-shrink:0;
+  box-shadow:0 4px 14px rgba(79,70,229,.28);
+}
+.brand-name{font-size:15.5px}
+.brand-name span{color:var(--faint);font-weight:450}
+.nav-links{display:flex;gap:26px;margin-left:auto;font-size:13.5px;color:var(--ink-2)}
+.nav-links a{position:relative;padding:4px 0;transition:color .18s}
+.nav-links a::after{
+  content:"";position:absolute;left:0;right:100%;bottom:0;height:1.5px;
+  background:var(--accent);transition:right .22s ease;
+}
+.nav-links a:hover{color:var(--accent)}
+.nav-links a:hover::after{right:0}
+.nav-cta{
+  margin-left:24px;font-size:13.5px;font-weight:600;
+  padding:8px 16px;border-radius:8px;background:var(--ink);color:#fff;
+  transition:transform .18s,background .18s;
+}
+.nav-cta:hover{background:var(--accent);transform:translateY(-1px)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
+.hero::before{
+  content:"";position:absolute;inset:0;
+  background-image:linear-gradient(var(--line-2) 1px,transparent 1px),linear-gradient(90deg,var(--line-2) 1px,transparent 1px);
+  background-size:56px 56px;
+  mask-image:radial-gradient(ellipse 78% 62% at 32% 0%,#000 20%,transparent 78%);
+  pointer-events:none;
+}
+.hero-inner{
+  position:relative;max-width:var(--maxw);margin:0 auto;padding:88px 32px 76px;
+  display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:64px;align-items:center;
+}
+.hero-copy .eyebrow{display:flex;align-items:center;gap:10px;margin-bottom:26px}
+.pulse{width:6px;height:6px;border-radius:50%;background:var(--success);position:relative}
+.pulse::after{
+  content:"";position:absolute;inset:-4px;border-radius:50%;
+  border:1px solid var(--success);opacity:.45;animation:ring 2.4s ease-out infinite;
+}
+@keyframes ring{0%{transform:scale(.6);opacity:.6}100%{transform:scale(1.7);opacity:0}}
+h1{
+  font-size:clamp(38px,4.6vw,58px);
+  line-height:1.1;
+  letter-spacing:-.035em;
+  font-weight:680;
+  margin-bottom:22px;
+}
+h1 em{font-style:normal;color:var(--accent);position:relative;white-space:nowrap}
+h1 em::after{
+  content:"";position:absolute;left:0;right:0;bottom:-6px;height:6px;
+  background:linear-gradient(90deg,#dfe3ff,transparent);
+  border-radius:3px;
+}
+.lede{font-size:16.5px;color:var(--ink-2);max-width:29em;margin-bottom:32px}
+.lede strong{font-weight:650;color:var(--ink)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:12px 22px;border-radius:9px;font-size:14px;font-weight:600;
+  transition:transform .18s,box-shadow .18s,background .18s,color .18s,border-color .18s;
+}
+.btn-primary{background:var(--accent);color:#fff;box-shadow:0 6px 20px rgba(79,70,229,.24)}
+.btn-primary:hover{background:var(--accent-dark);transform:translateY(-2px);box-shadow:0 10px 26px rgba(79,70,229,.3)}
+.btn-ghost{border:1px solid var(--line);background:var(--white);color:var(--ink-2)}
+.btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+.hero-note{margin-top:18px;font-size:12.5px;color:var(--faint);font-family:var(--mono)}
+
+/* ---------- hero demo ---------- */
+.demo{
+  background:var(--code-bg);border-radius:14px;overflow:hidden;min-width:0;
+  box-shadow:0 30px 70px -28px rgba(21,23,34,.55),0 0 0 1px rgba(255,255,255,.06);
+}
+.demo-bar{
+  display:flex;align-items:center;gap:8px;padding:11px 14px;
+  background:#232336;border-bottom:1px solid var(--code-line);
+}
+.dot{width:9px;height:9px;border-radius:50%}
+.dot.r{background:#f07171}.dot.y{background:#e8c15c}.dot.g{background:#63c98b}
+.demo-file{
+  margin-left:6px;font-family:var(--mono);font-size:11.5px;color:#9aa0b5;
+}
+.demo-lang{
+  margin-left:auto;font-family:var(--mono);font-size:10.5px;
+  color:#c7cbe0;background:#2f3047;padding:3px 8px;border-radius:5px;letter-spacing:.04em;
+}
+.demo-code{
+  font-family:var(--mono);font-size:12.5px;line-height:1.85;
+  padding:16px 18px 12px;color:#cdd3e6;overflow-x:auto;
+  white-space:pre;tab-size:4;
+}
+.ln{color:#4b4f68;user-select:none;display:inline-block;width:2ch;margin-right:1.4ch;text-align:right}
+.k{color:#c792ea}.f{color:#82aaff}.s{color:#c3e88d}.n{color:#f78c6c}.c{color:#5f6585;font-style:italic}.p{color:#89ddff}
+.caret{
+  display:inline-block;width:6px;height:14px;background:var(--accent);
+  vertical-align:-2px;animation:blink 1.15s step-end infinite;
+}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.verdict{
+  border-top:1px solid var(--code-line);padding:12px 16px;
+  display:flex;align-items:center;gap:10px;background:#1b1b29;
+  font-family:var(--mono);font-size:12px;
+}
+.badge{
+  display:inline-flex;align-items:center;gap:6px;
+  background:rgba(15,157,118,.14);color:#4ade9f;
+  border:1px solid rgba(74,222,159,.28);
+  padding:3px 9px;border-radius:5px;font-weight:600;letter-spacing:.02em;
+}
+.badge svg{width:12px;height:12px}
+.verdict-meta{color:#7d839b;margin-left:auto;font-size:11px}
+
+/* ---------- stats ---------- */
+.stats{border-bottom:1px solid var(--line);background:var(--white)}
+.stats-inner{
+  max-width:var(--maxw);margin:0 auto;padding:0 32px;
+  display:grid;grid-template-columns:repeat(4,1fr);
+}
+.stat{padding:26px 0 26px 26px;border-left:1px solid var(--line-2)}
+.stat:first-child{border-left:0;padding-left:0}
+.stat-num{font-family:var(--mono);font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.2}
+.stat-num small{font-size:13px;color:var(--faint);font-weight:450;letter-spacing:0;margin-left:2px}
+.stat-label{font-size:12.5px;color:var(--muted);margin-top:3px}
+
+/* ---------- sections ---------- */
+section{padding:88px 0}
+.sec-head{margin-bottom:52px;max-width:640px}
+.sec-head .eyebrow{margin-bottom:14px;display:block}
+h2{
+  font-size:clamp(26px,3vw,36px);line-height:1.22;letter-spacing:-.028em;
+  font-weight:660;margin-bottom:14px;
+}
+.sec-head p{color:var(--muted);font-size:15px}
+
+/* features */
+.features{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--white)}
+.fcell{
+  padding:30px 28px 32px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  transition:background .22s;position:relative;
+}
+.fcell:nth-child(3n){border-right:0}
+.fcell:nth-child(n+4){border-bottom:0}
+.fcell:hover{background:#fbfbfd}
+.fcell:hover .ficon{background:var(--accent);color:#fff;transform:translateY(-2px)}
+.ficon{
+  width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
+  background:var(--accent-soft);color:var(--accent);margin-bottom:18px;
+  transition:background .22s,color .22s,transform .22s;
+}
+.ficon svg{width:17px;height:17px}
+.fcell h3{font-size:15.5px;font-weight:640;letter-spacing:-.01em;margin-bottom:8px}
+.fcell p{font-size:13.5px;color:var(--muted);line-height:1.7}
+.fcell code{
+  font-family:var(--mono);font-size:12px;background:var(--paper);
+  border:1px solid var(--line-2);border-radius:4px;padding:1px 5px;color:var(--ink-2);
+}
+
+/* flow */
+.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-bottom:44px}
+.step{position:relative;padding:0 18px 0 0}
+.step:last-child{padding-right:0}
+.step-num{
+  font-family:var(--mono);font-size:11px;color:var(--accent);
+  background:var(--accent-soft);width:26px;height:26px;border-radius:50%;
+  display:grid;place-items:center;margin-bottom:14px;font-weight:600;
+}
+.step::after{
+  content:"";position:absolute;top:13px;left:30px;right:6px;height:1px;
+  background:linear-gradient(90deg,var(--line),var(--line) 60%,transparent);
+}
+.step:last-child::after{display:none}
+.step h4{font-size:13.5px;font-weight:640;margin-bottom:5px}
+.step p{font-size:12.5px;color:var(--muted);line-height:1.6}
+.verdicts{display:flex;flex-wrap:wrap;gap:8px;padding-top:26px;border-top:1px solid var(--line)}
+.verdicts .eyebrow{margin-right:8px;align-self:center;letter-spacing:.12em}
+.vtag{
+  font-family:var(--mono);font-size:11.5px;
+  border:1px solid var(--line);background:var(--white);color:var(--ink-2);
+  padding:4px 10px;border-radius:5px;
+}
+.vtag.ok{border-color:#bfe9d9;background:var(--success-soft);color:#0a7a5c}
+.vtag.bad{border-color:#f6cfcf;background:var(--danger-soft);color:#b32121}
+
+/* quickstart */
+.quick{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.qgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:56px;align-items:start}
+.qstep{display:flex;gap:16px;padding:18px 0;border-bottom:1px solid var(--line-2)}
+.qstep:last-child{border-bottom:0;padding-bottom:0}
+.qstep-n{
+  font-family:var(--mono);font-size:11px;color:var(--faint);
+  padding-top:2px;min-width:22px;
+}
+.qstep h4{font-size:14.5px;font-weight:640;margin-bottom:4px}
+.qstep p{font-size:13px;color:var(--muted)}
+.qstep code{font-family:var(--mono);font-size:12px;color:var(--accent-dark);background:var(--accent-soft);padding:1px 5px;border-radius:4px}
+.term{
+  border-radius:11px;overflow:hidden;background:var(--code-bg);
+  box-shadow:0 24px 60px -30px rgba(21,23,34,.5);
+  position:sticky;top:88px;
+}
+.term-bar{
+  display:flex;align-items:center;gap:8px;padding:10px 14px;
+  background:#232336;border-bottom:1px solid var(--code-line);
+  font-family:var(--mono);font-size:11px;color:#8d93ab;
+}
+.copy{
+  margin-left:auto;display:inline-flex;align-items:center;gap:5px;
+  font-size:10.5px;color:#b6bbd0;border:1px solid #3a3b52;
+  padding:3px 9px;border-radius:5px;transition:all .18s;
+}
+.copy:hover{border-color:#5b5d7d;color:#fff;background:#2f3047}
+.copy.done{color:#4ade9f;border-color:rgba(74,222,159,.4)}
+.term-body{
+  font-family:var(--mono);font-size:12.5px;line-height:1.95;
+  padding:16px 18px;color:#c7cde2;white-space:pre;overflow-x:auto;
+}
+.term-body .cmt{color:#616785}
+.term-body .cmd{color:#e6e9f5}
+.term-body .out{color:#8d93ab}
+.term-body .hl{color:#9db1ff}
+
+/* limits */
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.lcell{background:var(--white);padding:18px 20px;display:flex;flex-direction:column;gap:3px}
+.lcell dt{font-size:12.5px;color:var(--muted)}
+.lcell dd{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-.01em}
+.lcell dd span{font-size:11.5px;color:var(--faint);font-weight:450;letter-spacing:0;margin-left:4px}
+
+/* notice */
+.notice{
+  margin-top:44px;border:1px solid #f6d9b8;background:#fffaf2;
+  border-radius:11px;padding:22px 24px;display:flex;gap:16px;
+}
+.notice svg{width:19px;height:19px;color:#b8730a;flex-shrink:0;margin-top:2px}
+.notice h4{font-size:14px;font-weight:650;margin-bottom:5px;color:#7c4d06}
+.notice p{font-size:13px;color:#8a6427;line-height:1.72}
+
+/* license */
+.license{background:var(--white);border-top:1px solid var(--line)}
+.lcards{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.lcard{border:1px solid var(--line);border-radius:12px;padding:26px 26px 24px;position:relative;overflow:hidden}
+.lcard::before{
+  content:"";position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--accent);
+}
+.lcard.docs::before{background:#0f9d76}
+.lcard .eyebrow{margin-bottom:12px;display:block}
+.lcard h3{font-size:16px;font-weight:650;margin-bottom:8px}
+.lcard .spdx{
+  font-family:var(--mono);font-size:11.5px;color:var(--accent-dark);
+  background:var(--accent-soft);padding:2px 7px;border-radius:4px;display:inline-block;margin-bottom:14px;
+}
+.lcard.docs .spdx{color:#0a7a5c;background:var(--success-soft)}
+.lcard p{font-size:13px;color:var(--muted);margin-bottom:14px}
+.lcard ul{list-style:none;display:flex;flex-direction:column;gap:7px}
+.lcard li{font-size:12.5px;color:var(--ink-2);padding-left:18px;position:relative}
+.lcard li::before{
+  content:"";position:absolute;left:0;top:8px;width:5px;height:5px;
+  border-radius:50%;background:var(--accent);opacity:.5;
+}
+.lcard.docs li::before{background:var(--success)}
+.lcard a{color:var(--accent);font-size:12.5px;font-weight:600;display:inline-block;margin-top:16px}
+.lcard a:hover{text-decoration:underline}
+
+/* footer */
+footer{border-top:1px solid var(--line);padding:44px 0 40px;background:var(--paper)}
+.foot{display:flex;justify-content:space-between;align-items:flex-start;gap:32px;flex-wrap:wrap}
+.foot-left{display:flex;flex-direction:column;gap:9px}
+.foot-left p{font-size:12.5px;color:var(--faint);max-width:36em}
+.foot-links{display:flex;gap:22px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
+.foot-links a:hover{color:var(--accent)}
+.foot-meta{font-family:var(--mono);font-size:11px;color:var(--faint);text-align:right;line-height:1.9}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .6s cubic-bezier(.22,.7,.3,1),transform .6s cubic-bezier(.22,.7,.3,1)}
+.reveal.in{opacity:1;transform:none}
+/* 无 JS 时兜底：内容直接可见，避免淡入动画把正文藏起来 */
+.no-js .reveal{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}
+  html{scroll-behavior:auto}
+  .pulse::after,.caret{animation:none}
+}
+
+/* responsive */
+@media (max-width:980px){
+  .hero-inner{grid-template-columns:1fr;gap:44px;padding:64px 28px 56px}
+  .fgrid{grid-template-columns:1fr 1fr}
+  .fcell:nth-child(3n){border-right:1px solid var(--line)}
+  .fcell:nth-child(2n){border-right:0}
+  .fcell:nth-child(n+4){border-bottom:1px solid var(--line)}
+  .fcell:nth-child(n+5){border-bottom:0}
+  .flow{grid-template-columns:1fr 1fr;gap:28px 0}
+  .step::after{display:none}
+  .qgrid{grid-template-columns:1fr;gap:36px}
+  .term{position:static}
+  .lgrid{grid-template-columns:1fr 1fr}
+  .lcards{grid-template-columns:1fr}
+  .stats-inner{grid-template-columns:1fr 1fr}
+  .stat:nth-child(3){border-left:0;padding-left:0}
+  .stat:nth-child(-n+2){border-bottom:1px solid var(--line-2)}
+  .nav-links{display:none}
+}
+@media (max-width:620px){
+  .wrap,.nav-inner,.hero-inner,.stats-inner{padding-left:20px;padding-right:20px}
+  section{padding:64px 0}
+  h1{font-size:34px}
+  h1 em{white-space:normal}
+  .brand-logo{height:34px}
+  .fgrid{grid-template-columns:1fr}
+  .fcell{border-right:0!important;border-bottom:1px solid var(--line)!important}
+  .fcell:last-child{border-bottom:0!important}
+  .lgrid{grid-template-columns:1fr}
+  .flow{grid-template-columns:1fr;gap:24px}
+  .foot{flex-direction:column;gap:22px}
+  .foot-meta{text-align:left}
+  .nav-cta{margin-left:auto}
+  .term-body,.demo-code{font-size:11.5px}
+}
+</style>
+</head>
+<body class="no-js">
+
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top" aria-label="WeCode OJ 首页">
+      <img class="brand-logo" src="icon.svg" alt="WeCode OJ" />
+    </a>
+    <div class="nav-links">
+      <a href="#features">特性</a>
+      <a href="#flow">判题流程</a>
+      <a href="#start">快速开始</a>
+      <a href="#limits">限制</a>
+      <a href="#license">许可证</a>
+    </div>
+    <a class="nav-cta" href="#start">开始部署</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="pulse"></span>v1 · 单文件后端 · 零外部依赖</div>
+      <h1>一个文件，<br />就能办起一场<em>程序评测</em></h1>
+      <p class="lede">
+        没有 Docker，没有数据库，没有 <code style="font-family:var(--mono);font-size:.92em">npm install</code>。
+        一个 Python 脚本加上一堆文件夹，就是一套<strong>能真判 C++ 和 Python 的在线评测系统</strong>。
+        教室的旧笔记本、社团的树莓派、你自己的电脑，都跑得动。
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#start">
+          快速开始
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a class="btn btn-ghost" href="#features">看看它能做什么</a>
+      </div>
+      <div class="hero-note">Python 3.10+ · g++ 可选 · Windows / Linux / macOS</div>
+    </div>
+
+    <div class="demo" aria-label="判题结果示意">
+      <div class="demo-bar">
+        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+        <span class="demo-file">Q0001 / A+B Problem</span>
+        <span class="demo-lang">C++14</span>
+      </div>
+      <div class="demo-code"><span class="ln">1</span><span class="c">#include &lt;iostream&gt;</span>
+<span class="ln">2</span><span class="k">using</span> <span class="k">namespace</span> std;
+<span class="ln">3</span>
+<span class="ln">4</span><span class="k">int</span> <span class="f">main</span>() {
+<span class="ln">5</span>    <span class="k">long</span> <span class="k">long</span> a, b;
+<span class="ln">6</span>    cin &gt;&gt; a &gt;&gt; b;
+<span class="ln">7</span>    cout &lt;&lt; a + b &lt;&lt; <span class="s">"\n"</span>;<span class="caret"></span>
+<span class="ln">8</span>    <span class="k">return</span> <span class="n">0</span>;
+<span class="ln">9</span>}</div>
+      <div class="verdict">
+        <span class="badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+          Accepted
+        </span>
+        <span style="color:#c7cde2">通过 10 个测试点</span>
+        <span class="verdict-meta">148 ms · 3.2 MB</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="stats">
+  <div class="stats-inner">
+    <div class="stat"><div class="stat-num">1<small>个文件</small></div><div class="stat-label">1680 行 Python 撑起整个后端</div></div>
+    <div class="stat"><div class="stat-num">0<small>依赖</small></div><div class="stat-label">标准库与浏览器原生能力</div></div>
+    <div class="stat"><div class="stat-num">7<small>种</small></div><div class="stat-label">判题结果状态，逐测试点定位</div></div>
+    <div class="stat"><div class="stat-num">200k<small>轮</small></div><div class="stat-label">PBKDF2-SHA256 密码哈希</div></div>
+  </div>
+</div>
+
+<section id="features" class="features">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">01 — 特性</span>
+      <h2>该有的都有，多余的都没有</h2>
+      <p>为「一个人维护、几十个人用」的规模设计。每一处取舍都朝着部署简单、看得懂、改得动。</p>
+    </div>
+
+    <div class="fgrid reveal">
+      <div class="fcell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 17l6-6-6-6M12 19h8"/></svg></div>
+        <h3>后端只有一个文件</h3>
+        <p><code>judge_server.py</code> 里包含 HTTP 服务、路由、认证、判题、配置文件全部逻辑。想改什么，全局搜一下就能找到。</p>
+      </div>
+      <div class="fcell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <h3>前端不打包、不联网</h3>
+        <p>原生 ES Modules + Hash 路由，图标全是自绘 SVG。断网的内网机房里也能正常打开，没有 CDN 拖慢首屏。</p>
+      </div>
+      <div class="fcell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 012-2h5l2 2h7a2 2 0 012 2v8a2 2 0 01-2 2H5a2 2 0 01-2-2z"/></svg></div>
+        <h3>文件夹就是题库</h3>
+        <p>一个目录一道题，<code>meta.json</code> 写题面，<code>testcases/1.in</code> 放数据。用记事本建题也行，后台表单建题也行。</p>
+      </div>
+      <div class="fcell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6z"/><path d="M9 12l2 2 4-4"/></svg></div>
+        <h3>真编译，真限时</h3>
+        <p>g++ 实际编译、子进程实际跑，逐测试点比对输出，忽略行尾空白。超时、超输出都会杀掉整个进程树。</p>
+      </div>
+      <div class="fcell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg></div>
+        <h3>认证按正经做法来</h3>
+        <p>PBKDF2 加盐哈希、HttpOnly + SameSite Cookie、Origin 校验、滑动窗口限流、登录失败锁定，一样没省。</p>
+      </div>
+      <div class="fcell">
+        <div class="ficon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3v5h5M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h4"/></svg></div>
+        <h3>许可写得明明白白</h3>
+        <p>代码走 MPL-2.0，文档与素材走 CC BY-NC-ND 4.0。能改哪部分、能不能商用，开头就说清楚。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="flow">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">02 — 判题流程</span>
+      <h2>从点提交到出结果，中间发生了什么</h2>
+      <p>没有队列延迟，同步返回结果。判题期间会主动让出 HTTP 并发槽位，所以有人在评测时，题库页照样打得开。</p>
+    </div>
+
+    <div class="flow reveal">
+      <div class="step">
+        <div class="step-num">1</div>
+        <h4>接收提交</h4>
+        <p>校验登录态、封禁状态与限流额度，代码上限 50 KB。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <h4>准备用例</h4>
+        <p>先确认 <code style="font-family:var(--mono);font-size:11.5px">testcases/</code> 存在，避免白编译一次。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <h4>编译 / 启动</h4>
+        <p>C++ 走 g++ <span style="font-family:var(--mono);font-size:11.5px">-O2</span>，Python 走隔离模式，编译限时 20 秒。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <h4>逐点运行</h4>
+        <p>每个测试点独立临时目录，标准输入重定向，输出上限 1 MB。</p>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <h4>比对判定</h4>
+        <p>忽略行尾空白与末尾空行，返回状态并写入判题日志。</p>
+      </div>
+    </div>
+
+    <div class="verdicts reveal">
+      <span class="eyebrow">七种结果</span>
+      <span class="vtag ok">Accepted</span>
+      <span class="vtag bad">Wrong Answer</span>
+      <span class="vtag bad">Compile Error</span>
+      <span class="vtag bad">Runtime Error</span>
+      <span class="vtag bad">Time Limit Exceeded</span>
+      <span class="vtag bad">Output Limit Exceeded</span>
+      <span class="vtag">System Error</span>
+    </div>
+  </div>
+</section>
+
+<section id="start" class="quick">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">03 — 快速开始</span>
+      <h2>三条命令之前，你需要知道的就这些</h2>
+      <p>解压、运行、按回车。向导会自己找 g++ 和 Python，找不到才需要你填路径。</p>
+    </div>
+
+    <div class="qgrid">
+      <div class="reveal">
+        <div class="qstep">
+          <div class="qstep-n">01</div>
+          <div>
+            <h4>确认环境</h4>
+            <p>Python 3.10+ 必须；<code>g++</code> 可选——不装就只能判 Python，装了 C++ 才可用。</p>
+          </div>
+        </div>
+        <div class="qstep">
+          <div class="qstep-n">02</div>
+          <div>
+            <h4>启动并回答五个问题</h4>
+            <p>端口、g++ 路径、Python 路径、管理员账号、管理员密码。全部直接回车即可使用默认值。</p>
+          </div>
+        </div>
+        <div class="qstep">
+          <div class="qstep-n">03</div>
+          <div>
+            <h4>打开两个入口</h4>
+            <p>学生端 <code>/index.html</code>，管理后台 <code>/back_platform.html</code>。同一局域网内的设备都能访问。</p>
+          </div>
+        </div>
+        <div class="qstep">
+          <div class="qstep-n">04</div>
+          <div>
+            <h4>建第一道题</h4>
+            <p>后台「题目管理」填表单，或直接新建 <code>problems/Q0001/</code> ，在这里放题面与测试点。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="term reveal">
+        <div class="term-bar">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span>terminal</span>
+          <button class="copy" id="copyBtn" type="button">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 012-2h10"/></svg>
+            复制
+          </button>
+        </div>
+        <div class="term-body" id="termBody"><span class="cmt"># 进入项目目录</span>
+<span class="cmd">cd WeCode_Online_Judge</span>
+
+<span class="cmt"># 启动（首次运行进入配置向导）</span>
+<span class="cmd">python judge_server.py</span>
+
+<span class="out">  ====================================================</span>
+<span class="out">    WeCode Online Judge</span>
+<span class="out">  ====================================================</span>
+<span class="out">    g++    : C:\Dev-Cpp\MinGW64\bin\g++.exe</span>
+<span class="out">    Python : C:\Python312\python.exe</span>
+
+<span class="hl">  服务已启动: http://127.0.0.1:8000</span>
+<span class="hl">  局域网访问: http://192.168.1.10:8000</span>
+
+<span class="out">  按 Ctrl+C 停止服务</span>
+<span class="out">  ====================================================</span></div>
+<span class="out">//本界面仅供参考，非实际操作时的页面
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">04 — 默认限制</span>
+      <h2>所有阈值都能在源码里改一行</h2>
+      <p>以下都是实际生效的默认值，对应 <code style="font-family:var(--mono);font-size:.9em">judge_server.py</code> 顶部的常量。</p>
+    </div>
+
+    <dl class="lgrid reveal">
+      <div class="lcell"><dt>HTTP 并发请求</dt><dd>32<span>线程池上限</span></dd></div>
+      <div class="lcell"><dt>同时判题数</dt><dd>2<span>全局信号量</span></dd></div>
+      <div class="lcell"><dt>提交代码</dt><dd>50<span>KB</span></dd></div>
+      <div class="lcell"><dt>单测试点时限</dt><dd>2000<span>ms，范围 100–10000</span></dd></div>
+      <div class="lcell"><dt>程序输出上限</dt><dd>1<span>MB</span></dd></div>
+      <div class="lcell"><dt>编译超时</dt><dd>20<span>秒</span></dd></div>
+      <div class="lcell"><dt>提交频率</dt><dd>12<span>次 / 60 秒 / 人</span></dd></div>
+      <div class="lcell"><dt>登录失败锁定</dt><dd>5<span>次，锁 5 分钟</span></dd></div>
+      <div class="lcell"><dt>会话有效期</dt><dd>7<span>天</span></dd></div>
+    </dl>
+
+    <div class="notice reveal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17.2v.1"/></svg>
+      <div>
+        <h4>先说清楚：它没有沙箱</h4>
+        <p>提交的代码是以服务器进程的权限在本机直接运行的。它能防住误操作，防不住恶意代码。
+           请只部署在自己信任的小环境里——比如教室局域网、社团内网。不要放到公网，也不要给不可信的人提交权限。</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="license" class="license">
+  <div class="wrap">
+    <div class="sec-head reveal">
+      <span class="eyebrow">05 — 许可证</span>
+      <h2>代码和文档，分开授权</h2>
+      <p>按内容类型划分，而不是二选一。这也是最容易被忽略的地方：改代码是允许的，改文档不是。</p>
+    </div>
+
+    <div class="lcards reveal">
+      <div class="lcard">
+        <span class="eyebrow">源代码</span>
+        <h3>Mozilla Public License 2.0</h3>
+        <span class="spdx">MPL-2.0</span>
+        <p>以文件为单位的 copyleft。可以自由使用、修改、商用、再分发。</p>
+        <ul>
+          <li>修改过的 MPL 文件需继续以 MPL-2.0 开源</li>
+          <li>新增的独立文件可自选协议</li>
+          <li>分发时须保留许可证声明</li>
+        </ul>
+        <a href="https://www.mozilla.org/MPL/2.0/" target="_blank" rel="noopener">查看许可全文 ↗</a>
+      </div>
+      <div class="lcard docs">
+        <span class="eyebrow">文档与素材</span>
+        <h3>CC BY-NC-ND 4.0</h3>
+        <span class="spdx">CC-BY-NC-ND-4.0</span>
+        <p>README、图标、示例题目等非代码内容，允许原样署名转载。</p>
+        <ul>
+          <li><strong>BY</strong>：转载须注明出处</li>
+          <li><strong>NC</strong>：不得用于商业目的</li>
+          <li><strong>ND</strong>：不得修改后再分发</li>
+        </ul>
+        <a href="https://creativecommons.org/licenses/by-nc-nd/4.0/legalcode.zh" target="_blank" rel="noopener">查看许可全文 ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <div class="foot-left">
+      <a class="brand" href="#top" aria-label="WeCode OJ 首页">
+        <img class="brand-logo" src="icon.svg" alt="WeCode OJ" />
+      </a>
+      <p>按「现状」提供，不附带任何担保。判题不做隔离，请仅在可信环境部署，风险自担。</p>
+    </div>
+    <div class="foot-links">
+      <a href="#features">特性</a>
+      <a href="#flow">判题流程</a>
+      <a href="#start">快速开始</a>
+      <a href="#license">许可证</a>
+    </div>
+    <div class="foot-meta">
+      Python stdlib · Vanilla JS<br />
+      MPL-2.0 / CC BY-NC-ND 4.0
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  document.body.classList.remove('no-js');
+
+  /* 滚动进入视口时淡入 */
+  var items = document.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach(function (el) { io.observe(el); });
+  } else {
+    items.forEach(function (el) { el.classList.add('in'); });
+  }
+
+  /* 复制启动命令 */
+  var btn = document.getElementById('copyBtn');
+  var body = document.getElementById('termBody');
+  var timer = null;
+  if (btn && body) {
+    btn.addEventListener('click', function () {
+      var text = body.textContent
+        .split('\n')
+        .filter(function (line) { return line.trim() && line.indexOf('====') === -1; })
+        .join('\n');
+      var done = function () {
+        btn.classList.add('done');
+        btn.lastChild.textContent = ' 已复制';
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          btn.classList.remove('done');
+          btn.lastChild.textContent = ' 复制';
+        }, 1800);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(fallback);
+      } else {
+        fallback();
+      }
+      function fallback() {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); } catch (err) { /* 忽略 */ }
+        document.body.removeChild(ta);
+      }
+    });
+  }
+
+  /* 导航高亮当前区块 */
+  var links = Array.prototype.slice.call(document.querySelectorAll('.nav-links a'));
+  var sections = links.map(function (a) { return document.querySelector(a.getAttribute('href')); }).filter(Boolean);
+  if ('IntersectionObserver' in window && sections.length) {
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        links.forEach(function (a) {
+          a.style.color = a.getAttribute('href') === '#' + e.target.id ? 'var(--accent)' : '';
+        });
+      });
+    }, { rootMargin: '-45% 0px -50% 0px' });
+    sections.forEach(function (s) { spy.observe(s); });
+  }
+})();
+</script>
+</body>
+</html>
